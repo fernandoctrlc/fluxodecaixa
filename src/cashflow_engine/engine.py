@@ -39,7 +39,8 @@ def build_forecast(
     latest_actual = relevant_actuals[-1]
     if latest_actual.actual_date > assumptions.as_of_date:
         raise ValueError("actual data cannot be later than forecast as_of_date")
-    _validate_currency(latest_actual.currency, assumptions)
+    fx_rates = dict(assumptions.fx_rates)
+    _validate_currency(latest_actual.currency, assumptions.reporting_currency, fx_rates)
 
     unique_events = _deduplicate_events(cash_events, company_id)
     lookback_start = assumptions.as_of_date - timedelta(days=assumptions.lookback_days - 1)
@@ -63,9 +64,10 @@ def build_forecast(
     ):
         raise StaleDataError("critical forecast inputs exceed max_source_age_days")
 
+    reporting_currency = assumptions.reporting_currency
     historical_inflows = sum(
         (
-            _convert(event.amount, event.currency, assumptions)
+            _convert(event.amount, event.currency, reporting_currency, fx_rates)
             for event in historical_events
             if event.amount > 0
         ),
@@ -73,7 +75,7 @@ def build_forecast(
     )
     historical_outflows = sum(
         (
-            -_convert(event.amount, event.currency, assumptions)
+            -_convert(event.amount, event.currency, reporting_currency, fx_rates)
             for event in historical_events
             if event.amount < 0
         ),
@@ -84,11 +86,11 @@ def build_forecast(
 
     scenario_inflow = scenario.inflow_multiplier if scenario else Decimal("1")
     scenario_outflow = scenario.outflow_multiplier if scenario else Decimal("1")
-    future_events = _future_events(unique_events, assumptions)
+    future_events = _future_events(unique_events, assumptions, fx_rates)
     recurring = assumptions.recurring_events + (
         scenario.additional_recurring_events if scenario else ()
     )
-    recurring_by_date = _recurring_by_date(recurring, assumptions)
+    recurring_by_date = _recurring_by_date(recurring, assumptions, fx_rates)
 
     base_balance = assumptions.opening_balance
     best_balance = assumptions.opening_balance
@@ -189,20 +191,24 @@ def _deduplicate_events(events: list[CashEvent], company_id: str) -> tuple[CashE
 
 
 def _future_events(
-    events: tuple[CashEvent, ...], assumptions: ForecastAssumptions
+    events: tuple[CashEvent, ...],
+    assumptions: ForecastAssumptions,
+    fx_rates: dict[str, Decimal],
 ) -> dict[date, tuple[Decimal, ...]]:
     end = assumptions.as_of_date + timedelta(days=assumptions.horizon_days)
     result: dict[date, list[Decimal]] = {}
     for event in events:
         if assumptions.as_of_date < event.event_date <= end:
             result.setdefault(event.event_date, []).append(
-                _convert(event.amount, event.currency, assumptions)
+                _convert(event.amount, event.currency, assumptions.reporting_currency, fx_rates)
             )
     return {key: tuple(value) for key, value in result.items()}
 
 
 def _recurring_by_date(
-    events: tuple, assumptions: ForecastAssumptions
+    events: tuple,
+    assumptions: ForecastAssumptions,
+    fx_rates: dict[str, Decimal],
 ) -> dict[date, tuple[Decimal, ...]]:
     start = assumptions.as_of_date + timedelta(days=1)
     end = assumptions.as_of_date + timedelta(days=assumptions.horizon_days)
@@ -215,27 +221,28 @@ def _recurring_by_date(
                 continue
             seen.add(key)
             result.setdefault(event_date, []).append(
-                _convert(event.amount, event.currency, assumptions)
+                _convert(event.amount, event.currency, assumptions.reporting_currency, fx_rates)
             )
     return {key: tuple(value) for key, value in result.items()}
 
 
-def _validate_currency(currency: str, assumptions: ForecastAssumptions) -> None:
-    if currency != assumptions.reporting_currency and currency not in dict(assumptions.fx_rates):
-        raise CurrencyConversionError(
-            f"missing frozen FX rate for {currency}/{assumptions.reporting_currency}"
-        )
+def _validate_currency(
+    currency: str, reporting_currency: str, fx_rates: dict[str, Decimal]
+) -> None:
+    if currency != reporting_currency and currency not in fx_rates:
+        raise CurrencyConversionError(f"missing frozen FX rate for {currency}/{reporting_currency}")
 
 
-def _convert(amount: Decimal, currency: str, assumptions: ForecastAssumptions) -> Decimal:
-    if currency == assumptions.reporting_currency:
+def _convert(
+    amount: Decimal, currency: str, reporting_currency: str, fx_rates: dict[str, Decimal]
+) -> Decimal:
+    if currency == reporting_currency:
         return amount
-    rates = dict(assumptions.fx_rates)
     try:
-        return amount * rates[currency]
+        return amount * fx_rates[currency]
     except KeyError as exc:
         raise CurrencyConversionError(
-            f"missing frozen FX rate for {currency}/{assumptions.reporting_currency}"
+            f"missing frozen FX rate for {currency}/{reporting_currency}"
         ) from exc
 
 

@@ -27,9 +27,10 @@ export const dataService = {
       .from('daily_actuals')
       .select('*')
       .eq('company_id', companyId)
-      .order('date', { ascending: true });
+      .order('date', { ascending: false })
+      .limit(days);
     if (error || !data?.length) return mockActuals.slice(-days);
-    return (data as DailyActual[]).slice(-days);
+    return (data as DailyActual[]).reverse();
   },
 
   async getLatestForecast(companyId: string = DEFAULT_COMPANY_ID): Promise<DailyForecast[]> {

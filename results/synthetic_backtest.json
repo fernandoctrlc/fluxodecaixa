@@ -16,7 +16,6 @@
     ]
   },
   "environment": {
-    "python": "3.11.15",
     "model_version": "deterministic-v1"
   },
   "aggregate": {

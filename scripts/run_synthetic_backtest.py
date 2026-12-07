@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import platform
 from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -84,7 +83,7 @@ def build_synthetic_report() -> dict[str, object]:
             "opening_balance": "1000 USD",
             "realized_deviations_usd": [str(value) for value in DEVIATIONS],
         },
-        "environment": {"python": platform.python_version(), "model_version": "deterministic-v1"},
+        "environment": {"model_version": "deterministic-v1"},
         "aggregate": {
             "evaluated_points": sum(item["evaluated_points"] for item in windows),
             "mean_window_mae": mean_mae.quantize(Decimal("0.01")),
