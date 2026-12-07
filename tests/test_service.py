@@ -62,4 +62,7 @@ def test_forecast_endpoint_rejects_missing_data_and_unknown_fields():
 def test_decimal_values_are_not_converted_to_binary_float():
     response = TestClient(app).post("/v1/forecast", json=payload())
     first = response.json()["daily_forecasts"][0]
-    assert Decimal(str(first["base_closing_balance"])) == Decimal("1010.00")
+    # One 310 inflow on 2025-01-20 is averaged over the 12 observed days up to
+    # the 2025-01-31 as-of (310 / 12 = 25.8333...), so day one closes at
+    # 1000 + 25.83. The point is that it round-trips as an exact Decimal.
+    assert Decimal(str(first["base_closing_balance"])) == Decimal("1025.83")

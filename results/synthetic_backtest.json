@@ -31,7 +31,7 @@
       "expected_points": 7,
       "coverage_ratio": "1.0000",
       "mean_absolute_error": "4.00",
-      "weighted_absolute_percentage_error": "0.0039",
+      "weighted_absolute_percentage_error": "0.0038",
       "mean_error": "-2.00",
       "evidence_label": "synthetic_backtest"
     },
@@ -43,7 +43,7 @@
       "expected_points": 7,
       "coverage_ratio": "1.0000",
       "mean_absolute_error": "4.00",
-      "weighted_absolute_percentage_error": "0.0039",
+      "weighted_absolute_percentage_error": "0.0038",
       "mean_error": "-2.00",
       "evidence_label": "synthetic_backtest"
     },
@@ -55,7 +55,7 @@
       "expected_points": 7,
       "coverage_ratio": "1.0000",
       "mean_absolute_error": "4.00",
-      "weighted_absolute_percentage_error": "0.0039",
+      "weighted_absolute_percentage_error": "0.0038",
       "mean_error": "-2.00",
       "evidence_label": "synthetic_backtest"
     }

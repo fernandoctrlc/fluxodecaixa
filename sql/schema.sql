@@ -517,5 +517,93 @@ as $$
 $$;
 
 -- ==========================================================
+-- 11. ROW-LEVEL SECURITY (multi-tenant isolation)
+-- ==========================================================
+-- Every tenant table is isolated by company_id. Read access is granted only to
+-- authenticated users who belong to the company (via company_members). Writes
+-- are intentionally service-role only: the forecast service and n8n connect
+-- with the Supabase service_role, which has BYPASSRLS and is unaffected by the
+-- policies below. Without RLS, any holder of the anon/authenticated key could
+-- read every tenant's rows through PostgREST.
+--
+-- Note: policies target the default role (public) and resolve the caller from
+-- request.jwt.claims rather than referencing the Supabase-only auth schema, so
+-- this file still loads on a vanilla PostgreSQL (e.g. CI), where the setting is
+-- absent and current_jwt_user_id() simply returns NULL (deny-all for non-owner
+-- roles; the migration/superuser and service_role are never blocked).
+
+-- Maps Supabase auth users to the companies they may access.
+create table if not exists company_members (
+  company_id uuid not null references companies(id) on delete cascade,
+  user_id    uuid not null,              -- Supabase auth.users.id (no FK: auth schema is Supabase-only)
+  role       text not null default 'viewer' check (role in ('viewer', 'editor', 'owner')),
+  created_at timestamptz not null default now(),
+  primary key (company_id, user_id)
+);
+
+create index if not exists idx_company_members_user
+  on company_members (user_id);
+
+-- Current JWT subject. Supabase populates request.jwt.claims per request;
+-- returns NULL for the anon role, for an absent or blank setting, or a blank
+-- subject. The inner nullif guards the jsonb cast: the setting can be an empty
+-- string (not just absent), and ''::jsonb would otherwise raise.
+create or replace function current_jwt_user_id()
+returns uuid
+language sql
+stable
+as $$
+  select nullif(
+    nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', ''
+  )::uuid
+$$;
+
+do $$
+declare
+  tbl text;
+  tenant_tables text[] := array[
+    'data_sources', 'sync_logs', 'bank_accounts', 'bank_transactions',
+    'invoices_ar', 'bills_ap', 'payroll_runs', 'recurring_expenses',
+    'daily_actuals', 'cashflow_parameters', 'scenarios', 'forecast_runs',
+    'daily_forecasts', 'alert_events'
+  ];
+begin
+  -- A user sees only their own membership rows.
+  execute 'alter table company_members enable row level security';
+  execute 'drop policy if exists company_members_self on company_members';
+  execute $p$create policy company_members_self on company_members
+            for select using (user_id = current_jwt_user_id())$p$;
+
+  -- A member sees the companies they belong to.
+  execute 'alter table companies enable row level security';
+  execute 'drop policy if exists companies_members on companies';
+  execute $p$create policy companies_members on companies
+            for select using (
+              id in (select company_id from company_members
+                     where user_id = current_jwt_user_id()))$p$;
+
+  -- Tables with a direct company_id: scoped to the caller's companies.
+  foreach tbl in array tenant_tables loop
+    execute format('alter table %I enable row level security', tbl);
+    execute format('drop policy if exists %I on %I', tbl || '_tenant', tbl);
+    execute format(
+      'create policy %I on %I for select using (company_id in '
+      || '(select company_id from company_members where user_id = current_jwt_user_id()))',
+      tbl || '_tenant', tbl
+    );
+  end loop;
+
+  -- forecast_backtests has no company_id; gate through its parent run.
+  execute 'alter table forecast_backtests enable row level security';
+  execute 'drop policy if exists forecast_backtests_tenant on forecast_backtests';
+  execute $p$create policy forecast_backtests_tenant on forecast_backtests
+            for select using (
+              forecast_run_id in (
+                select id from forecast_runs
+                where company_id in (select company_id from company_members
+                                     where user_id = current_jwt_user_id())))$p$;
+end $$;
+
+-- ==========================================================
 -- END OF SCHEMA
 -- ==========================================================

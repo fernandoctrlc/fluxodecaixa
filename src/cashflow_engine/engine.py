@@ -81,8 +81,14 @@ def build_forecast(
         ),
         Decimal("0"),
     )
-    average_inflow = historical_inflows / assumptions.lookback_days
-    average_outflow = historical_outflows / assumptions.lookback_days
+    # Average over the days actually covered by data, not the full configured
+    # window. Dividing by lookback_days when history is sparse (e.g. a recently
+    # connected company) would dilute the daily rate and bias the forecast low.
+    earliest_event_date = min(event.event_date for event in historical_events)
+    observed_days = (assumptions.as_of_date - earliest_event_date).days + 1
+    effective_window = max(1, min(assumptions.lookback_days, observed_days))
+    average_inflow = historical_inflows / effective_window
+    average_outflow = historical_outflows / effective_window
 
     scenario_inflow = scenario.inflow_multiplier if scenario else Decimal("1")
     scenario_outflow = scenario.outflow_multiplier if scenario else Decimal("1")
@@ -102,42 +108,50 @@ def build_forecast(
             Decimal("0"),
             Decimal("1") + assumptions.monthly_growth_rate * Decimal(day_number) / Decimal("30"),
         )
-        inflows = average_inflow * growth * scenario_inflow
-        outflows = average_outflow * growth * scenario_outflow
+        inflow_estimate = average_inflow * growth * scenario_inflow
+        outflow_estimate = average_outflow * growth * scenario_outflow
+        known_inflows = Decimal("0")
+        known_outflows = Decimal("0")
         for amount in future_events.get(forecast_date, ()):  # known one-off events
             if amount > 0:
-                inflows += amount
+                known_inflows += amount
             else:
-                outflows -= amount
+                known_outflows -= amount
         for amount in recurring_by_date.get(forecast_date, ()):  # scheduled events
             if amount > 0:
-                inflows += amount
+                known_inflows += amount
             else:
-                outflows -= amount
+                known_outflows -= amount
 
-        base_net = inflows - outflows
-        best_net = inflows * assumptions.best_inflow_multiplier - (
-            outflows * assumptions.best_outflow_multiplier
-        )
-        worst_net = inflows * assumptions.worst_inflow_multiplier - (
-            outflows * assumptions.worst_outflow_multiplier
-        )
+        # Best/worst multipliers flex only the estimated baseline. Known, dated
+        # events (contracted invoices, scheduled payments) pass through at face
+        # value on every track so firm commitments do not inflate the band.
+        base_inflows = inflow_estimate + known_inflows
+        base_outflows = outflow_estimate + known_outflows
+        best_inflows = inflow_estimate * assumptions.best_inflow_multiplier + known_inflows
+        best_outflows = outflow_estimate * assumptions.best_outflow_multiplier + known_outflows
+        worst_inflows = inflow_estimate * assumptions.worst_inflow_multiplier + known_inflows
+        worst_outflows = outflow_estimate * assumptions.worst_outflow_multiplier + known_outflows
+
+        base_net = base_inflows - base_outflows
+        best_net = best_inflows - best_outflows
+        worst_net = worst_inflows - worst_outflows
         base_balance += base_net
         best_balance += best_net
         worst_balance += worst_net
         points.append(
             ForecastPoint(
                 forecast_date=forecast_date,
-                base_inflows=_money(inflows),
-                base_outflows=_money(outflows),
+                base_inflows=_money(base_inflows),
+                base_outflows=_money(base_outflows),
                 base_net_cash=_money(base_net),
                 base_closing_balance=_money(base_balance),
-                best_inflows=_money(inflows * assumptions.best_inflow_multiplier),
-                best_outflows=_money(outflows * assumptions.best_outflow_multiplier),
+                best_inflows=_money(best_inflows),
+                best_outflows=_money(best_outflows),
                 best_net_cash=_money(best_net),
                 best_closing_balance=_money(best_balance),
-                worst_inflows=_money(inflows * assumptions.worst_inflow_multiplier),
-                worst_outflows=_money(outflows * assumptions.worst_outflow_multiplier),
+                worst_inflows=_money(worst_inflows),
+                worst_outflows=_money(worst_outflows),
                 worst_net_cash=_money(worst_net),
                 worst_closing_balance=_money(worst_balance),
             )

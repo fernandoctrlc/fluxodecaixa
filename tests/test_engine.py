@@ -157,13 +157,33 @@ def test_currency_requires_frozen_fx_rate(actuals, cash_events, assumptions):
     assert converted.assumptions_snapshot["fx_rates"] == {"EUR": "1.20"}
 
 
+def test_best_worst_do_not_flex_known_future_events(actuals, assumptions):
+    # No historical inflows -> zero estimated inflow baseline. The only inflow is
+    # the known, dated event, which must pass at face value on every track; the
+    # best/worst multipliers flex the estimated baseline only.
+    historical_outflow = CashEvent(
+        "hist-out", COMPANY, date(2025, 1, 20), Decimal("-100"), "USD", FRESH
+    )
+    known_inflow = CashEvent("future-in", COMPANY, date(2025, 2, 10), Decimal("500"), "USD", FRESH)
+    run = build_forecast(
+        company_id=COMPANY,
+        actuals=actuals,
+        cash_events=[historical_outflow, known_inflow],
+        assumptions=assumptions,
+    )
+    point = next(p for p in run.points if p.forecast_date == date(2025, 2, 10))
+    assert point.base_inflows == Decimal("500.00")
+    assert point.best_inflows == Decimal("500.00")
+    assert point.worst_inflows == Decimal("500.00")
+
+
 def test_runway_threshold_uses_first_inclusive_crossing(actuals, cash_events, assumptions):
     negative_history = [replace(cash_events[0], amount=Decimal("-310")), cash_events[1]]
     run = build_forecast(
         company_id=COMPANY,
         actuals=actuals,
         cash_events=negative_history,
-        assumptions=replace(assumptions, opening_balance=Decimal("20")),
+        assumptions=replace(assumptions, opening_balance=Decimal("40")),
     )
     assert runway_days(run, Decimal("0")) == 2
     assert runway_days(run, Decimal("-10000")) is None
