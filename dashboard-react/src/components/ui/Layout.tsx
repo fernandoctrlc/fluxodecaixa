@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, TrendingUp, Wallet, FileText, ChevronRight, ChevronLeft, PieChart } from 'lucide-react';
+import { LayoutDashboard, TrendingUp, Wallet, FileText, ChevronRight, ChevronLeft, PieChart, LineChart, Sprout, DollarSign, History } from 'lucide-react';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
 
 interface LayoutProps {
@@ -70,12 +70,20 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto overflow-x-hidden">
           <div className={`text-xs font-semibold text-slate-500 mb-4 px-4 uppercase tracking-wider whitespace-nowrap overflow-hidden transition-all duration-300 ${isCollapsed ? 'h-0 opacity-0 mb-0' : 'h-auto opacity-100'}`}>
-            Financeiro
+            Cenários de Preços
           </div>
-          <NavItem to="/" icon={LayoutDashboard} label="Painel" active={location.pathname === '/'} collapsed={isCollapsed} />
+          <NavItem to="/" icon={LineChart} label="Projeções" active={location.pathname === '/'} collapsed={isCollapsed} />
+          <NavItem to="/historico" icon={History} label="Histórico" active={location.pathname === '/historico'} collapsed={isCollapsed} />
+          <NavItem to="/indicadores" icon={Sprout} label="Indicadores" active={location.pathname === '/indicadores'} collapsed={isCollapsed} />
+          <NavItem to="/cambio" icon={DollarSign} label="Câmbio" active={location.pathname === '/cambio'} collapsed={isCollapsed} />
+
+          <div className={`mt-8 text-xs font-semibold text-slate-500 mb-4 px-4 uppercase tracking-wider whitespace-nowrap overflow-hidden transition-all duration-300 ${isCollapsed ? 'h-0 opacity-0 mt-4 mb-0' : 'h-auto opacity-100'}`}>
+            Fluxo de Caixa
+          </div>
+          <NavItem to="/fluxo-de-caixa" icon={LayoutDashboard} label="Painel" active={location.pathname === '/fluxo-de-caixa'} collapsed={isCollapsed} />
           <NavItem to="/scenarios" icon={PieChart} label="Cenários" active={location.pathname === '/scenarios'} collapsed={isCollapsed} />
           <NavItem to="/working-capital" icon={Wallet} label="Capital de Giro" active={location.pathname === '/working-capital'} collapsed={isCollapsed} />
-          
+
           <div className={`mt-8 text-xs font-semibold text-slate-500 mb-4 px-4 uppercase tracking-wider whitespace-nowrap overflow-hidden transition-all duration-300 ${isCollapsed ? 'h-0 opacity-0 mt-4 mb-0' : 'h-auto opacity-100'}`}>
             Sobre o Projeto
           </div>
@@ -108,7 +116,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <span className="font-bold text-white">CashFlow90</span>
             </div>
             <div className="flex gap-4">
-                 <Link to="/" className="text-sm text-slate-300">Painel</Link>
+                 <Link to="/" className="text-sm text-slate-300">Projeções</Link>
+                 <Link to="/indicadores" className="text-sm text-slate-300">Indicadores</Link>
                  <Link to="/case-study" className="text-sm text-slate-300">Sobre</Link>
             </div>
         </div>
