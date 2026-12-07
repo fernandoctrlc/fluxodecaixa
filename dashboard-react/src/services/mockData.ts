@@ -87,7 +87,7 @@ export const mockAlerts: AlertEvent[] = [
     forecast_run_id: 'synthetic-baseline-2025-09-30',
     alert_type: 'runway_threshold_demo',
     severity: 'info',
-    message: 'Synthetic example: threshold monitoring is enabled for the frozen demo run.',
+    message: 'Exemplo sintético: o monitoramento de limite está ativo para a execução demo congelada.',
     created_at: `${DEMO_AS_OF_DATE}T12:00:00Z`,
     evidence_label: 'synthetic',
   },
@@ -112,7 +112,7 @@ export const mockScenarios: Scenario[] = [
   {
     id: 'synthetic-hiring',
     company_id: 'demo-co',
-    name: 'Synthetic hiring scenario',
+    name: 'Cenário sintético de contratação',
     parameters: { additional_monthly_payroll: 45_000 },
     is_default: false,
     evidence_label: 'synthetic',

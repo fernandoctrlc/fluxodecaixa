@@ -49,7 +49,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
           className="absolute -right-3 top-8 bg-slate-800 border border-slate-700 text-slate-400 hover:text-white rounded-full p-1 shadow-lg cursor-pointer z-50 opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 focus:opacity-100"
-          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          title={isCollapsed ? "Expandir menu" : "Recolher menu"}
         >
           {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </button>
@@ -64,35 +64,35 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             </span>
           </div>
           <div className={`mt-2 text-xs text-slate-500 uppercase tracking-wider font-semibold whitespace-nowrap overflow-hidden transition-all duration-300 ${isCollapsed ? 'h-0 opacity-0' : 'h-auto opacity-100'}`}>
-            Intelligence Engine
+            Motor de Inteligência
           </div>
         </div>
 
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto overflow-x-hidden">
           <div className={`text-xs font-semibold text-slate-500 mb-4 px-4 uppercase tracking-wider whitespace-nowrap overflow-hidden transition-all duration-300 ${isCollapsed ? 'h-0 opacity-0 mb-0' : 'h-auto opacity-100'}`}>
-            Finance
+            Financeiro
           </div>
-          <NavItem to="/" icon={LayoutDashboard} label="Dashboard" active={location.pathname === '/'} collapsed={isCollapsed} />
-          <NavItem to="/scenarios" icon={PieChart} label="Scenarios" active={location.pathname === '/scenarios'} collapsed={isCollapsed} />
-          <NavItem to="/working-capital" icon={Wallet} label="Working Capital" active={location.pathname === '/working-capital'} collapsed={isCollapsed} />
+          <NavItem to="/" icon={LayoutDashboard} label="Painel" active={location.pathname === '/'} collapsed={isCollapsed} />
+          <NavItem to="/scenarios" icon={PieChart} label="Cenários" active={location.pathname === '/scenarios'} collapsed={isCollapsed} />
+          <NavItem to="/working-capital" icon={Wallet} label="Capital de Giro" active={location.pathname === '/working-capital'} collapsed={isCollapsed} />
           
           <div className={`mt-8 text-xs font-semibold text-slate-500 mb-4 px-4 uppercase tracking-wider whitespace-nowrap overflow-hidden transition-all duration-300 ${isCollapsed ? 'h-0 opacity-0 mt-4 mb-0' : 'h-auto opacity-100'}`}>
-            Project Info
+            Sobre o Projeto
           </div>
-          <NavItem to="/case-study" icon={FileText} label="About & Case Study" active={location.pathname === '/case-study'} collapsed={isCollapsed} />
+          <NavItem to="/case-study" icon={FileText} label="Sobre & Estudo de Caso" active={location.pathname === '/case-study'} collapsed={isCollapsed} />
         </nav>
 
         <div className="p-4 border-t border-slate-800">
           <div className={`bg-slate-800/50 rounded-lg transition-all duration-300 ${isCollapsed ? 'p-2 flex justify-center' : 'p-3'}`}>
              {isCollapsed ? (
-                <div className={`w-2 h-2 rounded-full ${isSupabaseConfigured ? 'bg-emerald-500' : 'bg-amber-500'} my-1`} title={isSupabaseConfigured ? 'Data source configured' : 'Synthetic demo'}></div>
+                <div className={`w-2 h-2 rounded-full ${isSupabaseConfigured ? 'bg-emerald-500' : 'bg-amber-500'} my-1`} title={isSupabaseConfigured ? 'Fonte de dados configurada' : 'Demo sintética'}></div>
              ) : (
                 <div className="text-xs text-slate-400 whitespace-nowrap overflow-hidden">
                     <div className="flex items-center gap-2 mb-1 text-slate-300 font-medium">
                     <span className={`w-2 h-2 rounded-full ${isSupabaseConfigured ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
-                    {isSupabaseConfigured ? 'Data source configured' : 'Synthetic demo'}
+                    {isSupabaseConfigured ? 'Fonte de dados configurada' : 'Demo sintética'}
                     </div>
-                    {isSupabaseConfigured ? 'Check source freshness in run metadata' : 'No live financial data loaded'}
+                    {isSupabaseConfigured ? 'Verifique a atualidade da fonte nos metadados' : 'Nenhum dado financeiro real carregado'}
                 </div>
              )}
           </div>
@@ -108,8 +108,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <span className="font-bold text-white">CashFlow90</span>
             </div>
             <div className="flex gap-4">
-                 <Link to="/" className="text-sm text-slate-300">Dashboard</Link>
-                 <Link to="/case-study" className="text-sm text-slate-300">About</Link>
+                 <Link to="/" className="text-sm text-slate-300">Painel</Link>
+                 <Link to="/case-study" className="text-sm text-slate-300">Sobre</Link>
             </div>
         </div>
 

@@ -63,14 +63,14 @@ export const Dashboard = () => {
     .reduce((sum, f) => sum + f.base_net_cash, 0);
 
   const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: forecasts[0]?.currency || 'USD', maximumFractionDigits: 0 }).format(val);
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: forecasts[0]?.currency || 'USD', maximumFractionDigits: 0 }).format(val);
   };
 
   if (loading) return (
     <Layout>
       <div className="flex h-96 items-center justify-center text-slate-500">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500 mr-2"></div>
-        Loading financial data...
+        Carregando dados financeiros...
       </div>
     </Layout>
   );
@@ -80,42 +80,42 @@ export const Dashboard = () => {
       {/* Hero Strip */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-slate-50 mb-2">Cash Flow Intelligence</h1>
+          <h1 className="text-3xl font-bold text-slate-50 mb-2">Inteligência de Fluxo de Caixa</h1>
           <p className="text-slate-400 max-w-xl">
-            Frozen, assumption-driven projections with explicit synthetic and production evidence labels.
+            Projeções congeladas e guiadas por premissas, com rótulos explícitos de evidência sintética e de produção.
           </p>
         </div>
         <div className="hidden md:block">
            {/* Abstract visual/mini-chart or decorative element */}
            <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-900/50 px-3 py-1.5 rounded-full border border-slate-800">
              <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-             {forecasts[0]?.evidence_label === 'synthetic' ? 'Synthetic demonstration' : 'Configured data source'}
+             {forecasts[0]?.evidence_label === 'synthetic' ? 'Demonstração sintética' : 'Fonte de dados configurada'}
            </div>
         </div>
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <KPICard 
-          label="Current Cash Balance" 
+        <KPICard
+          label="Saldo de Caixa Atual"
           value={formatCurrency(currentCash)}
-          subValue={`As of ${asOfDate || 'unknown'}`}
+          subValue={`Em ${asOfDate || 'desconhecido'}`}
         />
-        <KPICard 
-          label="Runway (Base Case)" 
-          value={`${daysRunwayBase} Days`}
-          subValue="Within modeled horizon"
+        <KPICard
+          label="Autonomia (Caso Base)"
+          value={`${daysRunwayBase} dias`}
+          subValue="Dentro do horizonte modelado"
         />
-         <KPICard 
-          label="Runway (Worst Case)" 
-          value={`${daysRunwayWorst} Days`}
-          trend="Policy threshold: 60d"
+         <KPICard
+          label="Autonomia (Pior Caso)"
+          value={`${daysRunwayWorst} dias`}
+          trend="Limite de política: 60d"
           trendUp={daysRunwayWorst === '90+' || Number(daysRunwayWorst) > 60}
         />
-        <KPICard 
-          label="Next 30-Day Net Cash" 
+        <KPICard
+          label="Caixa Líquido em 30 Dias"
           value={formatCurrency(next30DayNetCash)}
-          trend="Proj. Burn"
+          trend="Queima proj."
           trendUp={next30DayNetCash > 0}
         />
       </div>
@@ -123,7 +123,7 @@ export const Dashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main Chart Section */}
         <div className="lg:col-span-2 space-y-8">
-          <Card title="Cash Forecast (90 Days)" subtitle="Actuals vs Baseline, Best, and Worst Case Scenarios">
+          <Card title="Previsão de Caixa (90 Dias)" subtitle="Realizado vs. Base, Melhor e Pior Caso">
             <div className="h-[400px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
@@ -150,30 +150,30 @@ export const Dashboard = () => {
                   />
                   <YAxis 
                     stroke="#64748b" 
-                    tickFormatter={(val) => `$${val / 1000}k`}
+                    tickFormatter={(val) => `US$ ${val / 1000}k`}
                     fontSize={12}
                   />
-                  <Tooltip 
+                  <Tooltip
                     contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', color: '#f8fafc' }}
                     formatter={(value: number) => formatCurrency(value)}
                   />
-                  <ReferenceLine x={asOfDate} stroke="#f59e0b" strokeDasharray="3 3" label={{ position: 'top', value: 'Forecast as-of', fill: '#f59e0b', fontSize: 12 }} />
+                  <ReferenceLine x={asOfDate} stroke="#f59e0b" strokeDasharray="3 3" label={{ position: 'top', value: 'Data-base', fill: '#f59e0b', fontSize: 12 }} />
                   
                   <Area type="monotone" dataKey="worst" stackId="2" stroke="transparent" fill="transparent" /> 
                   {/* Note: In a real advanced chart we'd use range areas. For simplicity using lines/areas */}
                   
-                  <Area type="monotone" name="Actuals" dataKey="actual" stroke="#94a3b8" fill="url(#colorActual)" strokeWidth={2} />
-                  <Area type="monotone" name="Base Forecast" dataKey="base" stroke="#0ea5e9" fill="url(#colorBase)" strokeWidth={2} />
-                  <Area type="monotone" name="Worst Case" dataKey="worst" stroke="#f43f5e" fill="transparent" strokeDasharray="5 5" strokeWidth={1} />
-                  <Area type="monotone" name="Best Case" dataKey="best" stroke="#10b981" fill="transparent" strokeDasharray="5 5" strokeWidth={1} />
+                  <Area type="monotone" name="Realizado" dataKey="actual" stroke="#94a3b8" fill="url(#colorActual)" strokeWidth={2} />
+                  <Area type="monotone" name="Previsão Base" dataKey="base" stroke="#0ea5e9" fill="url(#colorBase)" strokeWidth={2} />
+                  <Area type="monotone" name="Pior Caso" dataKey="worst" stroke="#f43f5e" fill="transparent" strokeDasharray="5 5" strokeWidth={1} />
+                  <Area type="monotone" name="Melhor Caso" dataKey="best" stroke="#10b981" fill="transparent" strokeDasharray="5 5" strokeWidth={1} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
             <div className="flex justify-center gap-6 mt-4 text-xs text-slate-400">
-                <div className="flex items-center gap-2"><div className="w-3 h-0.5 bg-slate-400"></div> Historical</div>
-                <div className="flex items-center gap-2"><div className="w-3 h-0.5 bg-sky-500"></div> Baseline</div>
-                <div className="flex items-center gap-2"><div className="w-3 h-0.5 bg-emerald-500 border-dashed border-b border-emerald-500"></div> Best Case</div>
-                <div className="flex items-center gap-2"><div className="w-3 h-0.5 bg-rose-500 border-dashed border-b border-rose-500"></div> Worst Case</div>
+                <div className="flex items-center gap-2"><div className="w-3 h-0.5 bg-slate-400"></div> Histórico</div>
+                <div className="flex items-center gap-2"><div className="w-3 h-0.5 bg-sky-500"></div> Base</div>
+                <div className="flex items-center gap-2"><div className="w-3 h-0.5 bg-emerald-500 border-dashed border-b border-emerald-500"></div> Melhor Caso</div>
+                <div className="flex items-center gap-2"><div className="w-3 h-0.5 bg-rose-500 border-dashed border-b border-rose-500"></div> Pior Caso</div>
             </div>
           </Card>
         </div>
@@ -181,12 +181,12 @@ export const Dashboard = () => {
         {/* Right Sidebar */}
         <div className="space-y-8">
             {/* Alerts Panel */}
-            <Card title="Alerts & Insights">
+            <Card title="Alertas & Insights">
                 <div className="space-y-4">
                     {alerts.length === 0 && (
                         <div className="text-center py-8 text-slate-500">
                             <div className="inline-block p-3 bg-slate-800 rounded-full mb-2"><TrendingUp /></div>
-                            <p>All clear – runway looks healthy.</p>
+                            <p>Tudo certo — a autonomia parece saudável.</p>
                         </div>
                     )}
                     {alerts.map(alert => (
@@ -203,7 +203,7 @@ export const Dashboard = () => {
                                     {alert.message}
                                 </p>
                                 <p className="text-xs text-slate-500 mt-1">
-                                    {new Date(alert.created_at).toLocaleDateString()}
+                                    {new Date(alert.created_at).toLocaleDateString('pt-BR')}
                                 </p>
                             </div>
                         </div>
@@ -213,15 +213,15 @@ export const Dashboard = () => {
 
             {/* Explainer */}
             <div className="bg-slate-900/50 border border-slate-800 rounded-xl p-6">
-                <h4 className="text-sm font-semibold text-slate-300 mb-2">How this works</h4>
+                <h4 className="text-sm font-semibold text-slate-300 mb-2">Como funciona</h4>
                 <p className="text-xs text-slate-400 leading-relaxed mb-4">
-                    1. <strong>Ingestion:</strong> n8n connects to your bank, Stripe, and Quickbooks daily.
+                    1. <strong>Ingestão:</strong> o n8n conecta ao seu banco, Stripe e Quickbooks diariamente.
                 </p>
                 <p className="text-xs text-slate-400 leading-relaxed mb-4">
-                    2. <strong>Validation:</strong> Duplicate, stale, missing, invalid, and mixed-currency inputs fail closed.
+                    2. <strong>Validação:</strong> entradas duplicadas, desatualizadas, ausentes, inválidas ou em moedas misturadas falham de forma segura.
                 </p>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                    3. <strong>Forecasting:</strong> The tested Python engine freezes assumptions and as-of dates before n8n persists each run.
+                    3. <strong>Previsão:</strong> o motor Python testado congela premissas e datas-base antes de o n8n persistir cada execução.
                 </p>
             </div>
         </div>
