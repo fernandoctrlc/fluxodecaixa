@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AgroProvider } from './agro/store';
 import { Projecoes } from './pages/Projecoes';
@@ -10,6 +10,9 @@ import { Scenarios } from './pages/Scenarios';
 import { WorkingCapital } from './pages/WorkingCapital';
 import { CaseStudy } from './pages/CaseStudy';
 
+// Carrega a página de importação (e a lib xlsx) sob demanda.
+const Importar = React.lazy(() => import('./pages/Importar').then((m) => ({ default: m.Importar })));
+
 function App() {
   return (
     <AgroProvider>
@@ -20,6 +23,14 @@ function App() {
           <Route path="/historico" element={<Historico />} />
           <Route path="/indicadores" element={<Indicadores />} />
           <Route path="/cambio" element={<CenarioCambial />} />
+          <Route
+            path="/importar"
+            element={
+              <Suspense fallback={<div className="p-12 text-slate-400">Carregando…</div>}>
+                <Importar />
+              </Suspense>
+            }
+          />
 
           {/* Fluxo de caixa (secundário) */}
           <Route path="/fluxo-de-caixa" element={<Dashboard />} />

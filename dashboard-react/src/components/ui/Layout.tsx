@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, TrendingUp, Wallet, FileText, ChevronRight, ChevronLeft, PieChart, LineChart, Sprout, DollarSign, History } from 'lucide-react';
+import { LayoutDashboard, TrendingUp, Wallet, FileText, ChevronRight, ChevronLeft, PieChart, LineChart, Sprout, DollarSign, History, Upload } from 'lucide-react';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
 
 interface LayoutProps {
@@ -76,6 +76,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           <NavItem to="/historico" icon={History} label="Histórico" active={location.pathname === '/historico'} collapsed={isCollapsed} />
           <NavItem to="/indicadores" icon={Sprout} label="Indicadores" active={location.pathname === '/indicadores'} collapsed={isCollapsed} />
           <NavItem to="/cambio" icon={DollarSign} label="Câmbio" active={location.pathname === '/cambio'} collapsed={isCollapsed} />
+          <NavItem to="/importar" icon={Upload} label="Importar Excel" active={location.pathname === '/importar'} collapsed={isCollapsed} />
 
           <div className={`mt-8 text-xs font-semibold text-slate-500 mb-4 px-4 uppercase tracking-wider whitespace-nowrap overflow-hidden transition-all duration-300 ${isCollapsed ? 'h-0 opacity-0 mt-4 mb-0' : 'h-auto opacity-100'}`}>
             Fluxo de Caixa

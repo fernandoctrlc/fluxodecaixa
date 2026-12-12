@@ -14,7 +14,7 @@ import {
   ReferenceLine,
 } from 'recharts';
 import { useAgro } from '../agro/store';
-import { historicoSeed, PontoHistorico } from '../agro/historicoSeed';
+import { PontoHistorico } from '../agro/historicoSeed';
 import { MESES_ABREV, anosProjetados, precoBrl } from '../agro/projection';
 import { formatBRL, formatNum } from '../agro/format';
 
@@ -27,9 +27,9 @@ function mapaHistorico(serie: PontoHistorico[]): Map<string, number> {
 }
 
 export const Historico = () => {
-  const { indicadores, cenario } = useAgro();
+  const { indicadores, cenario, historico } = useAgro();
   // Só indicadores que têm histórico real disponível.
-  const comHistorico = indicadores.filter((i) => historicoSeed[i.id]?.length);
+  const comHistorico = indicadores.filter((i) => historico[i.id]?.length);
   const [selId, setSelId] = useState<string>(comHistorico[0]?.id ?? '');
   const indicador = comHistorico.find((i) => i.id === selId) ?? comHistorico[0];
 
@@ -38,7 +38,7 @@ export const Historico = () => {
 
   const { serie, ultimoReal, projFim } = useMemo(() => {
     if (!indicador) return { serie: [], ultimoReal: 0, projFim: 0 };
-    const hist = mapaHistorico(historicoSeed[indicador.id] ?? []);
+    const hist = mapaHistorico(historico[indicador.id] ?? []);
     const pontos: { rotulo: string; real: number | null; projetado: number | null }[] = [];
     let ultimoReal = 0;
     let ultimaChaveReal = '';
@@ -67,7 +67,7 @@ export const Historico = () => {
     }
     const projFim = pontos[pontos.length - 1]?.projetado ?? 0;
     return { serie: pontos, ultimoReal, projFim };
-  }, [indicador, cenario, anoFim]);
+  }, [indicador, cenario, anoFim, historico]);
 
   if (!indicador) {
     return (
@@ -90,7 +90,7 @@ export const Historico = () => {
   }
 
   const variacaoHist = (() => {
-    const serieReal = historicoSeed[indicador.id];
+    const serieReal = historico[indicador.id] ?? [];
     const primeiro = serieReal[0]?.[2] ?? 0;
     return primeiro ? (((ultimoReal - primeiro) / primeiro) * 100).toFixed(0) : '0';
   })();
